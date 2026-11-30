@@ -17,9 +17,6 @@ function Details({ info }: DetailsProps) {
 
   const id = info.id;
 
-  // Загрузка деталей происходит только при изменении info.id,
-  // а не при каждом рендере: повторный клик по тому же
-  // пользователю не вызовет повторный запрос.
   useEffect(() => {
     const controller = new AbortController();
 
