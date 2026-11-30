@@ -7,10 +7,6 @@ function App() {
   return (
     <main className="app">
       <h1>useJsonFetch</h1>
-      <p className="hint">
-        Адрес backend берётся из <code>VITE_BACKEND_URL</code> в файле{' '}
-        <code>.env</code>
-      </p>
       <DataComponent />
       <ErrorComponent />
       <LoadingComponent />
