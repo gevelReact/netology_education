@@ -1,0 +1,51 @@
+export interface OrderOwner {
+  phone: string
+  address: string
+}
+
+export interface OrderLine {
+  id: number
+  price: number
+  count: number
+}
+
+export interface OrderPayload {
+  owner: OrderOwner
+  items: OrderLine[]
+}
+
+export interface ItemsQuery {
+  categoryId?: number
+  q?: string
+  offset?: number
+}
+
+export interface Category {
+  id: number
+  title: string
+}
+
+export interface ItemCard {
+  id: number
+  category: number
+  title: string
+  price: number
+  images: string[]
+}
+
+export interface ItemSize {
+  size: string
+  available: boolean
+}
+
+export interface Item extends ItemCard {
+  sku: string
+  manufacturer: string
+  color: string
+  material: string
+  reason: string
+  season: string
+  heelSize: string
+  oldPrice?: number
+  sizes: ItemSize[]
+}
