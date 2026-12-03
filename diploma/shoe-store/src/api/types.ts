@@ -31,6 +31,8 @@ export interface ItemCard {
   title: string
   price: number
   images: string[]
+  // Not in the reference list shape, but renderers must not ignore it if present.
+  oldPrice?: number
 }
 
 export interface ItemSize {
@@ -46,6 +48,5 @@ export interface Item extends ItemCard {
   reason: string
   season: string
   heelSize: string
-  oldPrice?: number
   sizes: ItemSize[]
 }

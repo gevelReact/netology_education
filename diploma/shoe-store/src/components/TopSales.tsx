@@ -1,13 +1,9 @@
 import { useEffect, useState } from 'react'
 
-import { getTopSales, SERVER_UNAVAILABLE_MESSAGE } from '../api'
+import { errorText, getTopSales } from '../api'
 import type { ItemCard } from '../api'
 import Preloader from './Preloader'
-
-function formatPrice(price: number): string {
-  // Group thousands with plain spaces, like the mockup: 34 000 руб.
-  return `${String(price).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} руб.`
-}
+import ProductCard from './ProductCard'
 
 function TopSales() {
   const [items, setItems] = useState<ItemCard[] | null>(null)
@@ -23,10 +19,13 @@ function TopSales() {
       })
       .catch((reason: unknown) => {
         if (controller.signal.aborted) return
-        setError(reason instanceof Error ? reason.message : SERVER_UNAVAILABLE_MESSAGE)
+        setError(errorText(reason))
       })
     return () => controller.abort()
   }, [])
+
+  // Nothing to advertise: the section must not occupy any space at all.
+  if (!error && items !== null && items.length === 0) return null
 
   return (
     <section className="top-sales">
@@ -38,21 +37,7 @@ function TopSales() {
       ) : (
         <div className="row">
           {items.map((item) => (
-            <div className="col-4" key={item.id}>
-              <div className="card">
-                {item.images[0] !== undefined && (
-                  <img
-                    src={item.images[0]}
-                    className="card-img-top img-fluid"
-                    alt={item.title}
-                  />
-                )}
-                <div className="card-body">
-                  <h3 className="card-text h6">{item.title}</h3>
-                  <p className="card-text">{formatPrice(item.price)}</p>
-                </div>
-              </div>
-            </div>
+            <ProductCard key={item.id} item={item} />
           ))}
         </div>
       )}

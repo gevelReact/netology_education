@@ -10,3 +10,12 @@ export class ApiError extends Error {
 
 export const SERVER_UNAVAILABLE_MESSAGE = 'Сервер недоступен'
 export const NOT_FOUND_MESSAGE = 'Ничего не найдено'
+
+// Every widget renders failures the same way: ApiError already carries a
+// human Russian message; anything unexpected falls back to the safe default,
+// so raw bodies like `"Internal server error"` can never reach the screen.
+export function errorText(reason: unknown): string {
+  return reason instanceof ApiError
+    ? reason.message
+    : SERVER_UNAVAILABLE_MESSAGE
+}
