@@ -10,6 +10,8 @@ export class ApiError extends Error {
 
 export const SERVER_UNAVAILABLE_MESSAGE = 'Сервер недоступен'
 export const NOT_FOUND_MESSAGE = 'Ничего не найдено'
+// An unknown product id reads differently from an empty catalog search.
+export const PRODUCT_NOT_FOUND_MESSAGE = 'Товар не найден'
 
 // Every widget renders failures the same way: ApiError already carries a
 // human Russian message; anything unexpected falls back to the safe default,

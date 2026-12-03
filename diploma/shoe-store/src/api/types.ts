@@ -41,12 +41,15 @@ export interface ItemSize {
 }
 
 export interface Item extends ItemCard {
-  sku: string
-  manufacturer: string
-  color: string
-  material: string
-  reason: string
-  season: string
+  // The product page shows these as a fixed table; the page must tolerate
+  // any of them missing from the response (renders an empty cell), so the
+  // type says what the wire can actually do.
+  sku?: string
+  manufacturer?: string
+  color?: string
+  material?: string
+  reason?: string
+  season?: string
   heelSize: string
   sizes: ItemSize[]
 }
