@@ -1,5 +1,8 @@
 import { Link } from 'react-router-dom'
 
+import { useCart } from '../cart/useCart'
+import { formatPrice } from '../utils/format'
+
 const CART_HEADERS = [
   '#',
   'Название',
@@ -11,48 +14,62 @@ const CART_HEADERS = [
 ]
 
 function CartPage() {
-  // Static placeholder from the mockup; the real cart arrives with issue 05.
+  const { lines, remove } = useCart()
+
   return (
     <>
       <section className="cart">
         <h2 className="text-center">Корзина</h2>
-        <table className="table table-bordered">
-          <thead>
-            <tr>
-              {CART_HEADERS.map((header) => (
-                <th key={header} scope="col">
-                  {header}
-                </th>
+        {lines.length === 0 ? (
+          <p className="text-center">Корзина пуста</p>
+        ) : (
+          <table className="table table-bordered">
+            <thead>
+              <tr>
+                {CART_HEADERS.map((header) => (
+                  <th key={header} scope="col">
+                    {header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {lines.map((line, index) => (
+                <tr key={`${line.id}::${line.size}`}>
+                  <th scope="row">{index + 1}</th>
+                  <td>
+                    <Link to={`/products/${line.id}.html`}>{line.title}</Link>
+                  </td>
+                  <td>{line.size}</td>
+                  <td>{line.count}</td>
+                  <td>{formatPrice(line.price)}</td>
+                  <td>{formatPrice(line.price * line.count)}</td>
+                  <td>
+                    <button
+                      type="button"
+                      className="btn btn-outline-danger btn-sm"
+                      onClick={() => remove(line.id, line.size)}
+                    >
+                      Удалить
+                    </button>
+                  </td>
+                </tr>
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">1</th>
-              <td>
-                <Link to="/products/1.html">Босоножки &apos;MYER&apos;</Link>
-              </td>
-              <td>18 US</td>
-              <td>1</td>
-              <td>34 000 руб.</td>
-              <td>34 000 руб.</td>
-              <td>
-                <button
-                  type="button"
-                  className="btn btn-outline-danger btn-sm"
-                >
-                  Удалить
-                </button>
-              </td>
-            </tr>
-            <tr>
-              <td colSpan={5} className="text-right">
-                Общая стоимость
-              </td>
-              <td>34 000 руб.</td>
-            </tr>
-          </tbody>
-        </table>
+              <tr>
+                <td colSpan={5} className="text-right">
+                  Общая стоимость
+                </td>
+                {/* Summed at render from the rows; never stored anywhere. */}
+                <td>
+                  {formatPrice(
+                    lines.reduce((sum, line) => sum + line.price * line.count, 0),
+                  )}
+                </td>
+                <td />
+              </tr>
+            </tbody>
+          </table>
+        )}
       </section>
       <section className="order">
         <h2 className="text-center">Оформить заказ</h2>

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
+import { useCart } from '../cart/useCart'
 import logo from '../assets/img/header-logo.png'
 
 const NAV_ITEMS = [
@@ -13,6 +14,7 @@ const NAV_ITEMS = [
 function Header() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
+  const { lines } = useCart()
   const [isSearchVisible, setIsSearchVisible] = useState(false)
   const searchInputRef = useRef<HTMLInputElement>(null)
 
@@ -60,7 +62,12 @@ function Header() {
                     className="header-controls-pic header-controls-cart"
                     onClick={handleCartClick}
                   >
-                    <div className="header-controls-cart-full">1</div>
+                    {/* Badge counts positions (rows), absent when empty. */}
+                    {lines.length > 0 && (
+                      <div className="header-controls-cart-full">
+                        {lines.length}
+                      </div>
+                    )}
                     <div className="header-controls-cart-menu" />
                   </div>
                 </div>

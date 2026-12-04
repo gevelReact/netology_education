@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 
 import { ApiError, errorText, getItem, PRODUCT_NOT_FOUND_MESSAGE } from '../api'
 import type { Item } from '../api'
+import { useCart } from '../cart/useCart'
 import Preloader from '../components/Preloader'
 import NotFoundPage from './NotFoundPage'
 
@@ -37,6 +38,8 @@ function ProductView({ productId }: { productId: number }) {
   const [error, setError] = useState<string | null>(null)
   const [selectedSize, setSelectedSize] = useState<string | null>(null)
   const [quantity, setQuantity] = useState(1)
+  const cart = useCart()
+  const navigate = useNavigate()
 
   useEffect(() => {
     const controller = new AbortController()
@@ -140,12 +143,23 @@ function ProductView({ productId }: { productId: number }) {
                       </span>
                     </p>
                   </div>
-                  {/* Cart writes arrive with the cart ticket; the button
-                      exists here only with its enablement discipline. */}
+                  {/* Adds the position (price snapshotted from the loaded
+                      item, never re-derived later) and shows the cart. */}
                   <button
                     type="button"
                     className="btn btn-danger btn-block btn-lg"
                     disabled={selectedSize === null}
+                    onClick={() => {
+                      if (item === null || selectedSize === null) return
+                      cart.add({
+                        id: item.id,
+                        title: item.title,
+                        size: selectedSize,
+                        price: item.price,
+                        count: quantity,
+                      })
+                      navigate('/cart.html')
+                    }}
                   >
                     В корзину
                   </button>
