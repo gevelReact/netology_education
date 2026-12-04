@@ -10,6 +10,8 @@ export interface CartApi {
   // a new pair becomes a new row.
   add(line: CartLine): void
   remove(id: number, size: string): void
+  // Checkout success: every position and its storage mirror go away.
+  clear(): void
 }
 
 export const CartContext = createContext<CartApi | null>(null)

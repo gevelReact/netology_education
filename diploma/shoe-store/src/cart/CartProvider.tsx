@@ -37,8 +37,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     )
   }
 
+  // The storage-syncing effect below mirrors the empty cart automatically.
+  const clear = () => setLines([])
+
   return (
-    <CartContext.Provider value={{ lines, add, remove }}>
+    <CartContext.Provider value={{ lines, add, remove, clear }}>
       {children}
     </CartContext.Provider>
   )
