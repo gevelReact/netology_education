@@ -1,12 +1,15 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 import { useCart } from '../cart/useCart'
 import logo from '../assets/img/header-logo.png'
 
+// One shared path: the nav item and the header search both aim at it.
+const CATALOG_PATH = '/catalog.html'
+
 const NAV_ITEMS = [
   { to: '/', label: 'Главная' },
-  { to: '/catalog.html', label: 'Каталог' },
+  { to: CATALOG_PATH, label: 'Каталог' },
   { to: '/about.html', label: 'О магазине' },
   { to: '/contacts.html', label: 'Контакты' },
 ]
@@ -16,11 +19,24 @@ function Header() {
   const navigate = useNavigate()
   const { lines } = useCart()
   const [isSearchVisible, setIsSearchVisible] = useState(false)
+  const [query, setQuery] = useState('')
   const searchInputRef = useRef<HTMLInputElement>(null)
 
   const handleSearchToggle = () => {
     setIsSearchVisible((visible) => !visible)
     searchInputRef.current?.focus()
+  }
+
+  const handleSearchSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    const trimmed = query.trim()
+    // The widget is one-shot: every submit collapses and wipes it, whether or
+    // not it navigates.
+    setIsSearchVisible(false)
+    setQuery('')
+    if (trimmed !== '') {
+      navigate(`${CATALOG_PATH}?q=${encodeURIComponent(trimmed)}`)
+    }
   }
 
   const handleCartClick = () => {
@@ -73,12 +89,14 @@ function Header() {
                 </div>
                 <form
                   className={`header-controls-search-form form-inline${isSearchVisible ? '' : ' invisible'}`}
-                  onSubmit={(event) => event.preventDefault()}
+                  onSubmit={handleSearchSubmit}
                 >
                   <input
                     ref={searchInputRef}
                     className="form-control"
                     placeholder="Поиск"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
                   />
                 </form>
               </div>

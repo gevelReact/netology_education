@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 import { errorText, getCategories, getItems } from '../api'
@@ -12,17 +12,48 @@ const PAGE_SIZE = 6
 // id 0 is the client-side «Все» tab: the backend treats it as no filter.
 const ALL_CATEGORIES: Category = { id: 0, title: 'Все' }
 
-function Catalog() {
+interface CatalogProps {
+  // Active search query, '' when unfiltered. Server semantics, surfaced
+  // as-is: q matches the title as a case-insensitive substring and the
+  // color as an exact case-insensitive whole word — «черный» finds all
+  // black items, «жар» matches «Туфли Жар-птицы».
+  q?: string
+  // Optional form slot rendered under the heading: the catalog page passes
+  // its always-visible search form, the home catalog renders bare.
+  search?: ReactNode
+}
+
+// The whole grid belongs to one filter: the page of cards, its paging state
+// and its error are only meaningful together, so they travel as one value
+// tagged with the filter key they were produced for.
+interface GridState {
+  key: string
+  // null: the first page for this filter has not arrived yet.
+  items: ItemCard[] | null
+  error: string | null
+  loadingMore: boolean
+  // Sticky per filter: the server handed us a short page, no more to come.
+  exhausted: boolean
+}
+
+function blankGrid(key: string): GridState {
+  return { key, items: null, error: null, loadingMore: false, exhausted: false }
+}
+
+function Catalog({ q = '', search }: CatalogProps) {
   const [categories, setCategories] = useState<Category[] | null>(null)
   const [categoriesError, setCategoriesError] = useState<string | null>(null)
   const [categoryId, setCategoryId] = useState<number>(ALL_CATEGORIES.id)
-  const [items, setItems] = useState<ItemCard[] | null>(null)
-  const [itemsError, setItemsError] = useState<string | null>(null)
-  const [loadingMore, setLoadingMore] = useState(false)
-  // Sticky per filter: the server handed us a short page, no more to come.
-  const [exhausted, setExhausted] = useState(false)
+  const [grid, setGrid] = useState<GridState>(() =>
+    blankGrid(`${categoryId}|${q}`),
+  )
   // The live grid request (initial or load-more); replaced on cancel/refetch.
   const requestRef = useRef<AbortController | null>(null)
+
+  // Results of another filter never render: a tab or query change degrades
+  // the stale grid to its blank (preloader) view right here, at render time.
+  const gridKey = `${categoryId}|${q}`
+  const state = grid.key === gridKey ? grid : blankGrid(gridKey)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -45,57 +76,84 @@ function Catalog() {
     // so stale results can never land in state.
     requestRef.current?.abort()
     requestRef.current = controller
-    getItems({ categoryId, offset: 0 }, controller.signal)
+    const key = `${categoryId}|${q}`
+    getItems({ categoryId, q: q || undefined, offset: 0 }, controller.signal)
       .then((loaded) => {
         if (controller.signal.aborted) return
-        setItems(loaded)
-        if (loaded.length < PAGE_SIZE) setExhausted(true)
+        // Replace unconditionally: the state object may still carry the
+        // previous filter's key (stale results are dropped by the render-time
+        // key check, never by writing here), so a key guard would reject this
+        // fresh page. loadMore is different: it only runs atop its own key.
+        setGrid({
+          key,
+          items: loaded,
+          error: null,
+          loadingMore: false,
+          exhausted: loaded.length < PAGE_SIZE,
+        })
       })
       .catch((reason: unknown) => {
         if (controller.signal.aborted) return
-        setItemsError(errorText(reason))
+        setGrid({
+          key,
+          items: null,
+          error: errorText(reason),
+          loadingMore: false,
+          exhausted: false,
+        })
       })
     // Abort whatever grid request is live at teardown — the initial fetch or
     // a «Загрузить ещё» page that replaced it — so none outlives the page.
     return () => requestRef.current?.abort()
-  }, [categoryId])
+  }, [categoryId, q])
 
-  // Switching filters discards the previous results and pending paging
-  // immediately; the categoryId effect then refetches from offset 0.
+  // Switching filters is just a state change: the stale results vanish with
+  // the key mismatch and the effect refetches from offset 0.
   const selectCategory = (id: number) => {
     if (id === categoryId) return
     setCategoryId(id)
-    setItems(null)
-    setItemsError(null)
-    setExhausted(false)
-    setLoadingMore(false)
   }
 
   const loadMore = () => {
-    if (items === null || loadingMore || exhausted) return
+    if (state.items === null || state.loadingMore || state.exhausted) return
     const controller = new AbortController()
     requestRef.current?.abort()
     requestRef.current = controller
-    setLoadingMore(true)
-    getItems({ categoryId, offset: items.length }, controller.signal)
+    const key = gridKey
+    const offset = state.items.length
+    setGrid((previous) =>
+      previous.key === key ? { ...previous, loadingMore: true } : previous,
+    )
+    getItems({ categoryId, q: q || undefined, offset }, controller.signal)
       .then((loaded) => {
         if (controller.signal.aborted) return
-        setLoadingMore(false)
-        // A successful page buries any error from a previous attempt.
-        setItemsError(null)
-        setItems((previous) => [...(previous ?? []), ...loaded])
-        if (loaded.length < PAGE_SIZE) setExhausted(true)
+        setGrid((previous) =>
+          previous.key === key
+            ? {
+                ...previous,
+                // A successful page buries any error from a previous attempt.
+                items: [...(previous.items ?? []), ...loaded],
+                error: null,
+                loadingMore: false,
+                exhausted: loaded.length < PAGE_SIZE,
+              }
+            : previous,
+        )
       })
       .catch((reason: unknown) => {
         if (controller.signal.aborted) return
-        setLoadingMore(false)
-        setItemsError(errorText(reason))
+        setGrid((previous) =>
+          previous.key === key
+            ? { ...previous, error: errorText(reason), loadingMore: false }
+            : previous,
+        )
       })
   }
 
   return (
     <section className="catalog">
       <h2 className="text-center">Каталог</h2>
+      {search}
       {categoriesError ? (
         <p className="catalog-categories text-center text-danger">
           {categoriesError}
@@ -123,13 +181,13 @@ function Catalog() {
         </ul>
       )}
       <div className="catalog-grid">
-        {items === null && itemsError ? (
-          <p className="text-center text-danger">{itemsError}</p>
-        ) : items === null ? (
+        {state.items === null && state.error ? (
+          <p className="text-center text-danger">{state.error}</p>
+        ) : state.items === null ? (
           <Preloader />
         ) : (
           <div className="row">
-            {items.map((item) => (
+            {state.items.map((item) => (
               <ProductCard key={item.id} item={item}>
                 <Link
                   to={`/products/${item.id}.html`}
@@ -142,16 +200,14 @@ function Catalog() {
           </div>
         )}
       </div>
-      {items !== null && !exhausted && (
+      {state.items !== null && !state.exhausted && (
         <div className="text-center catalog-load-more">
-          {loadingMore && <Preloader />}
-          {itemsError !== null && (
-            <p className="text-danger">{itemsError}</p>
-          )}
+          {state.loadingMore && <Preloader />}
+          {state.error !== null && <p className="text-danger">{state.error}</p>}
           <button
             type="button"
             className="btn btn-outline-primary"
-            disabled={loadingMore}
+            disabled={state.loadingMore}
             onClick={loadMore}
           >
             Загрузить ещё
