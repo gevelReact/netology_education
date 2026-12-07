@@ -2,7 +2,6 @@ import { ApiError, NOT_FOUND_MESSAGE, SERVER_UNAVAILABLE_MESSAGE } from './error
 import type { Category, Item, ItemCard, ItemsQuery, OrderPayload } from './types'
 
 // Base URL comes from environment config; the reference backend is the default.
-// Read per request so tests (and future env wiring) see updates.
 function apiBaseUrl(): string {
   return (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:7070').replace(/\/+$/, '')
 }

@@ -19,11 +19,6 @@ function CatalogPage() {
       q={q}
       search={
         <form className="catalog-search-form form-inline" onSubmit={handleSubmit}>
-          {/*
-            Uncontrolled, keyed on the URL query: typing is a pure DOM draft
-            that never refetches, while every URL change — deep link, F5, a
-            header search while already here — remounts the field prefilled.
-          */}
           <input
             ref={inputRef}
             key={q}
