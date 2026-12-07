@@ -3,9 +3,6 @@ import type { ReactNode } from 'react'
 import type { ItemCard } from '../api'
 import { formatPrice } from '../utils/format'
 
-// The card shape shared by the top-sales rail and the catalog grid: first
-// image, title, Russian-formatted price, struck-through old price above it
-// when present. A trailing slot carries per-context actions (Заказать).
 function ProductCard({ item, children }: { item: ItemCard; children?: ReactNode }) {
   return (
     <div className="col-4">

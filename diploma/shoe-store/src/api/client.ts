@@ -22,13 +22,10 @@ async function request<T>(
   try {
     response = await fetch(url, init)
   } catch (error) {
-    // An abort is the caller's doing and must stay distinguishable.
     if (isAbortError(error)) throw error
-    // Connection dropped or server offline: fetch rejects with a raw TypeError.
     throw new ApiError(SERVER_UNAVAILABLE_MESSAGE)
   }
   if (!response.ok) {
-    // Error bodies are unreliable (JSON strings, garbage): map by status only.
     throw new ApiError(
       response.status === 404 ? NOT_FOUND_MESSAGE : SERVER_UNAVAILABLE_MESSAGE,
       response.status,
@@ -40,7 +37,6 @@ async function request<T>(
   try {
     return (await response.json()) as T
   } catch {
-    // 200 with a body that is not JSON at all (html from a proxy, truncation).
     throw new ApiError(SERVER_UNAVAILABLE_MESSAGE)
   }
 }
@@ -52,7 +48,6 @@ async function requestArray<T>(
 ): Promise<T[]> {
   const data = await request<unknown>(path, params, init)
   if (!Array.isArray(data)) {
-    // 200 with a non-array body: fail as an error, never crash the caller.
     throw new ApiError(SERVER_UNAVAILABLE_MESSAGE)
   }
   return data as T[]

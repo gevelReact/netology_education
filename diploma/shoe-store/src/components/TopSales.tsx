@@ -24,7 +24,6 @@ function TopSales() {
     return () => controller.abort()
   }, [])
 
-  // Nothing to advertise: the section must not occupy any space at all.
   if (!error && items !== null && items.length === 0) return null
 
   return (

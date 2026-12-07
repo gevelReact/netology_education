@@ -7,9 +7,6 @@ import { useCart } from '../cart/useCart'
 import Preloader from '../components/Preloader'
 import NotFoundPage from './NotFoundPage'
 
-// The mockup's specs table: exactly these rows in this order, heel size is
-// deliberately absent. A field missing from the response renders an empty
-// cell — the row never disappears.
 type SpecField = 'sku' | 'manufacturer' | 'color' | 'material' | 'season' | 'reason'
 
 const SPEC_ROWS: Array<{ label: string; field: SpecField }> = [
@@ -30,9 +27,6 @@ function parseProductId(raw: string | undefined): number | null {
   return raw !== undefined && /^\d+$/.test(raw) ? Number(raw) : null
 }
 
-// Mounted fresh for each product id (keyed by ProductPage), so loading state,
-// size choice and quantity always start clean on a product switch and the
-// unmount aborts whatever request the previous product still had in flight.
 function ProductView({ productId }: { productId: number }) {
   const [item, setItem] = useState<Item | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -45,14 +39,11 @@ function ProductView({ productId }: { productId: number }) {
     const controller = new AbortController()
     getItem(productId, controller.signal)
       .then((loaded) => {
-        // Aborted requests never resolve into component state.
         if (controller.signal.aborted) return
         setItem(loaded)
       })
       .catch((reason: unknown) => {
         if (controller.signal.aborted) return
-        // A missing product gets its own message in place of the content
-        // block; every other failure keeps the shared widget wording.
         setError(
           reason instanceof ApiError && reason.status === 404
             ? PRODUCT_NOT_FOUND_MESSAGE

@@ -30,8 +30,6 @@ function Header() {
   const handleSearchSubmit = (event: FormEvent) => {
     event.preventDefault()
     const trimmed = query.trim()
-    // The widget is one-shot: every submit collapses and wipes it, whether or
-    // not it navigates.
     setIsSearchVisible(false)
     setQuery('')
     if (trimmed !== '') {

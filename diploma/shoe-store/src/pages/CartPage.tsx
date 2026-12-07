@@ -18,22 +18,14 @@ const CART_HEADERS = [
 
 function CartPage() {
   const { lines, remove, clear } = useCart()
-  // Controlled checkout fields: the mockup ids stay, and a failed submit
-  // must not cost the visitor their typing.
   const [phone, setPhone] = useState('')
   const [address, setAddress] = useState('')
   const [agreed, setAgreed] = useState(false)
   const [ordered, setOrdered] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  // The order request gets its own in-flight state; the controller ref lets
-  // unmount (navigating away) abort whatever is pending.
   const [submitting, setSubmitting] = useState(false)
   const controllerRef = useRef<AbortController | null>(null)
 
-  // Navigating away aborts the request (the ticket demands this). Caveat the
-  // contract cannot resolve: a POST already read by the backend may still
-  // create an order while the client forgets it — the order endpoint has no
-  // idempotency key, so this is the lesser evil over keeping a dead request.
   useEffect(() => () => controllerRef.current?.abort(), [])
 
   const canSubmit =
@@ -53,15 +45,11 @@ function CartPage() {
         },
         controller.signal,
       )
-      // Aborted navigations never settle into component state.
       if (controller.signal.aborted) return
-      // 204 is the only success signal; clear cart + storage, show the alert.
       clear()
       setOrdered(true)
     } catch (reason: unknown) {
       if (controller.signal.aborted) return
-      // A rejected request costs the visitor nothing: cart, inputs and the
-      // tick all stay; only a safe message is added.
       setError(errorText(reason))
     } finally {
       if (!controller.signal.aborted) setSubmitting(false)

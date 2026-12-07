@@ -6,33 +6,21 @@ import type { Category, ItemCard } from '../api'
 import ProductCard from './ProductCard'
 import Preloader from './Preloader'
 
-// The list endpoint's page size; the client stays generic on purpose.
 const PAGE_SIZE = 6
-
-// id 0 is the client-side «Все» tab: the backend treats it as no filter.
 const ALL_CATEGORIES: Category = { id: 0, title: 'Все' }
 
 interface CatalogProps {
-  // Active search query, '' when unfiltered. Server semantics, surfaced
-  // as-is: q matches the title as a case-insensitive substring and the
-  // color as an exact case-insensitive whole word — «черный» finds all
-  // black items, «жар» matches «Туфли Жар-птицы».
+  // searchQuery
   q?: string
-  // Optional form slot rendered under the heading: the catalog page passes
-  // its always-visible search form, the home catalog renders bare.
   search?: ReactNode
 }
 
-// The whole grid belongs to one filter: the page of cards, its paging state
-// and its error are only meaningful together, so they travel as one value
-// tagged with the filter key they were produced for.
 interface GridState {
   key: string
   // null: the first page for this filter has not arrived yet.
   items: ItemCard[] | null
   error: string | null
   loadingMore: boolean
-  // Sticky per filter: the server handed us a short page, no more to come.
   exhausted: boolean
 }
 
@@ -50,8 +38,6 @@ function Catalog({ q = '', search }: CatalogProps) {
   // The live grid request (initial or load-more); replaced on cancel/refetch.
   const requestRef = useRef<AbortController | null>(null)
 
-  // Results of another filter never render: a tab or query change degrades
-  // the stale grid to its blank (preloader) view right here, at render time.
   const gridKey = `${categoryId}|${q}`
   const state = grid.key === gridKey ? grid : blankGrid(gridKey)
 
@@ -59,7 +45,6 @@ function Catalog({ q = '', search }: CatalogProps) {
     const controller = new AbortController()
     getCategories(controller.signal)
       .then((loaded) => {
-        // Aborted requests never resolve into component state.
         if (controller.signal.aborted) return
         setCategories(loaded)
       })
@@ -80,10 +65,6 @@ function Catalog({ q = '', search }: CatalogProps) {
     getItems({ categoryId, q: q || undefined, offset: 0 }, controller.signal)
       .then((loaded) => {
         if (controller.signal.aborted) return
-        // Replace unconditionally: the state object may still carry the
-        // previous filter's key (stale results are dropped by the render-time
-        // key check, never by writing here), so a key guard would reject this
-        // fresh page. loadMore is different: it only runs atop its own key.
         setGrid({
           key,
           items: loaded,
@@ -102,13 +83,9 @@ function Catalog({ q = '', search }: CatalogProps) {
           exhausted: false,
         })
       })
-    // Abort whatever grid request is live at teardown — the initial fetch or
-    // a «Загрузить ещё» page that replaced it — so none outlives the page.
     return () => requestRef.current?.abort()
   }, [categoryId, q])
 
-  // Switching filters is just a state change: the stale results vanish with
-  // the key mismatch and the effect refetches from offset 0.
   const selectCategory = (id: number) => {
     if (id === categoryId) return
     setCategoryId(id)

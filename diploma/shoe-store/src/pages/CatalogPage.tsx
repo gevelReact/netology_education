@@ -4,9 +4,6 @@ import { useSearchParams } from 'react-router-dom'
 import Catalog from '../components/Catalog'
 
 function CatalogPage() {
-  // The URL query parameter is the single source of truth for the search:
-  // deep links, F5 and header searches all arrive here as ?q=…, and the
-  // visible field plus the very first grid request follow it.
   const [searchParams, setSearchParams] = useSearchParams()
   const q = searchParams.get('q') ?? ''
   const inputRef = useRef<HTMLInputElement>(null)
@@ -14,10 +11,6 @@ function CatalogPage() {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const trimmed = (inputRef.current?.value ?? '').trim()
-    // Submitting writes the query back to the URL; the grid refetches on the
-    // q change. Submitting nothing (or only spaces) clears the filter, and
-    // resubmitting the same query is a deliberate URL no-op — the results
-    // it would fetch are the ones already on screen.
     setSearchParams(trimmed === '' ? {} : { q: trimmed })
   }
 
