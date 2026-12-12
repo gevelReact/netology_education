@@ -100,7 +100,6 @@ function CartPage() {
                 <td colSpan={5} className="text-right">
                   Общая стоимость
                 </td>
-                {/* Summed at render from the rows; never stored anywhere. */}
                 <td>
                   {formatPrice(
                     lines.reduce((sum, line) => sum + line.price * line.count, 0),

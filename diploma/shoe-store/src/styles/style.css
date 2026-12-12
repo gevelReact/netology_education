@@ -208,6 +208,10 @@ section {
   color: #fff;
 }
 
+.catalog-load-more {
+  margin-top: 1.5em;
+}
+
 .catalog-search-form {
   display: block;
   width: 100%;

@@ -21,7 +21,6 @@ interface CatalogProps {
 
 interface GridState {
   key: string
-  // null: the first page for this filter has not arrived yet.
   items: ItemCard[] | null
   error: string | null
   loadingMore: boolean
@@ -39,7 +38,6 @@ function Catalog({ q = '', search }: CatalogProps) {
   const [grid, setGrid] = useState<GridState>(() =>
     blankGrid(`${categoryId ?? 'all'}|${q}`),
   )
-  // The live grid request (initial or load-more); replaced on cancel/refetch.
   const requestRef = useRef<AbortController | null>(null)
 
   const gridKey = `${categoryId ?? 'all'}|${q}`
@@ -61,8 +59,6 @@ function Catalog({ q = '', search }: CatalogProps) {
 
   useEffect(() => {
     const controller = new AbortController()
-    // A new filter or remount cancels whatever grid request is live,
-    // so stale results can never land in state.
     requestRef.current?.abort()
     requestRef.current = controller
     const key = `${categoryId ?? 'all'}|${q}`
@@ -118,7 +114,6 @@ function Catalog({ q = '', search }: CatalogProps) {
           previous.key === key
             ? {
                 ...previous,
-                // A successful page buries any error from a previous attempt.
                 items: [...(previous.items ?? []), ...loaded],
                 error: null,
                 loadingMore: false,

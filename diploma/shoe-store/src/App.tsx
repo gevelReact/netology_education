@@ -12,8 +12,6 @@ import ProductPage from './pages/ProductPage'
 
 function App() {
   return (
-    // The cart spans pages (header badge, product write, cart page), so its
-    // context wraps the whole route tree.
     <CartProvider>
       <Routes>
         <Route element={<Layout />}>

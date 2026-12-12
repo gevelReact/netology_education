@@ -3,8 +3,6 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { CartContext } from './context'
 import { clampCount, loadCart, saveCart, type CartLine } from './storage'
 
-// Cart state lives in this Context; localStorage syncing happens in the
-// effect below — components only ever read and mutate through useCart.
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>(loadCart)
 
@@ -22,8 +20,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const merged = [...current]
       const existing = merged[index]
       merged[index] = {
-        // The stored row keeps its original price and title; only the
-        // quantity moves, clamped so a row never exceeds the cap.
         ...existing,
         count: clampCount(existing.count + line.count),
       }
@@ -37,7 +33,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     )
   }
 
-  // The storage-syncing effect below mirrors the empty cart automatically.
   const clear = () => setLines([])
 
   return (

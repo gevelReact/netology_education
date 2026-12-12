@@ -1,6 +1,3 @@
-// One cart position = a (product, size) pair.
-// Price is snapshotted at add time and never re-derived from later
-// fetches; count is the quantity within this position.
 export interface CartLine {
   id: number
   title: string
@@ -32,7 +29,6 @@ export function clampCount(count: number): number {
   return Math.min(MAX_COUNT, Math.max(MIN_COUNT, Math.floor(count)))
 }
 
-// If something wrong show empty cart not errors.
 export function loadCart(): CartLine[] {
   let raw: string | null
   try {

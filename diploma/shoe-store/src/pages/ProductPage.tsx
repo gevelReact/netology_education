@@ -21,8 +21,6 @@ const SPEC_ROWS: Array<{ label: string; field: SpecField }> = [
 const MIN_QUANTITY = 1
 const MAX_QUANTITY = 10
 
-// Product URLs are /products/<digits>.html; a non-numeric id is not a
-// product at all, so the page falls through to the site-wide 404 screen.
 function parseProductId(raw: string | undefined): number | null {
   return raw !== undefined && /^\d+$/.test(raw) ? Number(raw) : null
 }
@@ -81,8 +79,6 @@ function ProductView({ productId }: { productId: number }) {
                   ))}
                 </tbody>
               </table>
-              {/* Nothing in stock: the whole ordering UI (sizes, quantity,
-                  buy) is gone — only the specs remain. */}
               {availableSizes.length > 0 && (
                 <>
                   <div className="text-center">
@@ -134,8 +130,6 @@ function ProductView({ productId }: { productId: number }) {
                       </span>
                     </p>
                   </div>
-                  {/* Adds the position (price snapshotted from the loaded
-                      item, never re-derived later) and shows the cart. */}
                   <button
                     type="button"
                     className="btn btn-danger btn-block btn-lg"

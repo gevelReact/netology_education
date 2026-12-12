@@ -13,7 +13,6 @@ function TopSales() {
     const controller = new AbortController()
     getTopSales(controller.signal)
       .then((loaded) => {
-        // Aborted requests never resolve into component state.
         if (controller.signal.aborted) return
         setItems(loaded)
       })

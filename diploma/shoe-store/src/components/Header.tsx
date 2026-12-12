@@ -4,7 +4,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useCart } from '../cart/useCart'
 import logo from '../assets/img/header-logo.png'
 
-// One shared path: the nav item and the header search both aim at it.
 const CATALOG_PATH = '/catalog.html'
 
 const NAV_ITEMS = [
