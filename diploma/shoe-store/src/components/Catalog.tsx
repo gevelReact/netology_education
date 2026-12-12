@@ -7,7 +7,11 @@ import ProductCard from './ProductCard'
 import Preloader from './Preloader'
 
 const PAGE_SIZE = 6
-const ALL_CATEGORIES: Category = { id: 0, title: 'Все' }
+
+const ALL_CATEGORIES: { id: number | null; title: string } = {
+  id: null,
+  title: 'Все',
+}
 
 interface CatalogProps {
   // searchQuery
@@ -31,14 +35,14 @@ function blankGrid(key: string): GridState {
 function Catalog({ q = '', search }: CatalogProps) {
   const [categories, setCategories] = useState<Category[] | null>(null)
   const [categoriesError, setCategoriesError] = useState<string | null>(null)
-  const [categoryId, setCategoryId] = useState<number>(ALL_CATEGORIES.id)
+  const [categoryId, setCategoryId] = useState<number | null>(ALL_CATEGORIES.id)
   const [grid, setGrid] = useState<GridState>(() =>
-    blankGrid(`${categoryId}|${q}`),
+    blankGrid(`${categoryId ?? 'all'}|${q}`),
   )
   // The live grid request (initial or load-more); replaced on cancel/refetch.
   const requestRef = useRef<AbortController | null>(null)
 
-  const gridKey = `${categoryId}|${q}`
+  const gridKey = `${categoryId ?? 'all'}|${q}`
   const state = grid.key === gridKey ? grid : blankGrid(gridKey)
 
   useEffect(() => {
@@ -61,8 +65,11 @@ function Catalog({ q = '', search }: CatalogProps) {
     // so stale results can never land in state.
     requestRef.current?.abort()
     requestRef.current = controller
-    const key = `${categoryId}|${q}`
-    getItems({ categoryId, q: q || undefined, offset: 0 }, controller.signal)
+    const key = `${categoryId ?? 'all'}|${q}`
+    getItems(
+      { categoryId: categoryId ?? undefined, q: q || undefined, offset: 0 },
+      controller.signal,
+    )
       .then((loaded) => {
         if (controller.signal.aborted) return
         setGrid({
@@ -86,7 +93,7 @@ function Catalog({ q = '', search }: CatalogProps) {
     return () => requestRef.current?.abort()
   }, [categoryId, q])
 
-  const selectCategory = (id: number) => {
+  const selectCategory = (id: number | null) => {
     if (id === categoryId) return
     setCategoryId(id)
   }
@@ -101,7 +108,10 @@ function Catalog({ q = '', search }: CatalogProps) {
     setGrid((previous) =>
       previous.key === key ? { ...previous, loadingMore: true } : previous,
     )
-    getItems({ categoryId, q: q || undefined, offset }, controller.signal)
+    getItems(
+      { categoryId: categoryId ?? undefined, q: q || undefined, offset },
+      controller.signal,
+    )
       .then((loaded) => {
         if (controller.signal.aborted) return
         setGrid((previous) =>
@@ -142,7 +152,7 @@ function Catalog({ q = '', search }: CatalogProps) {
       ) : (
         <ul className="catalog-categories nav justify-content-center">
           {[ALL_CATEGORIES, ...categories].map((category) => (
-            <li key={category.id} className="nav-item">
+            <li key={category.id ?? 'all'} className="nav-item">
               <a
                 href="#"
                 className={`nav-link${category.id === categoryId ? ' active' : ''}`}
