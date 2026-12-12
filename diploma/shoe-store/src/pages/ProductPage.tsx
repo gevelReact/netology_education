@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { ApiError, errorText, getItem, PRODUCT_NOT_FOUND_MESSAGE } from '../api'
@@ -53,109 +53,111 @@ function ProductView({ productId }: { productId: number }) {
 
   const availableSizes = item?.sizes.filter((size) => size.available) ?? []
 
-  return (
-    <section className="catalog-item">
-      {error ? (
-        <p className="text-center text-danger">{error}</p>
-      ) : item === null ? (
-        <Preloader />
-      ) : (
-        <>
-          <h2 className="text-center">{item.title}</h2>
-          <div className="row">
-            <div className="col-5">
-              {item.images[0] !== undefined && (
-                <img src={item.images[0]} className="img-fluid" alt={item.title} />
-              )}
-            </div>
-            <div className="col-7">
-              <table className="table table-bordered">
-                <tbody>
-                  {SPEC_ROWS.map((row) => (
-                    <tr key={row.label}>
-                      <td>{row.label}</td>
-                      <td>{item[row.field] ?? ''}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {availableSizes.length > 0 && (
-                <>
-                  <div className="text-center">
-                    <p>
-                      Размеры в наличии:{' '}
-                      {availableSizes.map((size) => (
-                        <span
-                          key={size.size}
-                          role="button"
-                          tabIndex={0}
-                          aria-pressed={selectedSize === size.size}
-                          className={`catalog-item-size${
-                            selectedSize === size.size ? ' selected' : ''
-                          }`}
-                          onClick={() => setSelectedSize(size.size)}
-                          onKeyDown={(event) => {
-                            if (event.key === 'Enter' || event.key === ' ') {
-                              event.preventDefault()
-                              setSelectedSize(size.size)
-                            }
-                          }}
-                        >
-                          {size.size}
-                        </span>
-                      ))}
-                    </p>
-                    <p>
-                      Количество:{' '}
-                      <span className="btn-group btn-group-sm pl-2">
-                        <button
-                          type="button"
-                          className="btn btn-secondary"
-                          aria-label="Уменьшить количество"
-                          disabled={quantity <= MIN_QUANTITY}
-                          onClick={() => setQuantity((q) => Math.max(MIN_QUANTITY, q - 1))}
-                        >
-                          -
-                        </button>
-                        <span className="btn btn-outline-primary">{quantity}</span>
-                        <button
-                          type="button"
-                          className="btn btn-secondary"
-                          aria-label="Увеличить количество"
-                          disabled={quantity >= MAX_QUANTITY}
-                          onClick={() => setQuantity((q) => Math.min(MAX_QUANTITY, q + 1))}
-                        >
-                          +
-                        </button>
-                      </span>
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn btn-danger btn-block btn-lg"
-                    disabled={selectedSize === null}
-                    onClick={() => {
-                      if (item === null || selectedSize === null) return
-                      cart.add({
-                        id: item.id,
-                        title: item.title,
-                        size: selectedSize,
-                        price: item.price,
-                        count: quantity,
-                      })
-                      navigate('/cart.html')
-                    }}
-                  >
-                    В корзину
-                  </button>
-                </>
-              )}
-            </div>
+  let content: ReactNode
+
+  if (error) {
+    content = <p className="text-center text-danger">{error}</p>
+  } else if (item === null) {
+    content = <Preloader />
+  } else {
+    content = (
+      <>
+        <h2 className="text-center">{item.title}</h2>
+        <div className="row">
+          <div className="col-5">
+            {item.images[0] !== undefined && (
+              <img src={item.images[0]} className="img-fluid" alt={item.title} />
+            )}
           </div>
-        </>
-      )}
-    </section>
-  )
+          <div className="col-7">
+            <table className="table table-bordered">
+              <tbody>
+                {SPEC_ROWS.map((row) => (
+                  <tr key={row.label}>
+                    <td>{row.label}</td>
+                    <td>{item[row.field] ?? ''}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {availableSizes.length > 0 && (
+              <>
+                <div className="text-center">
+                  <p>
+                    Размеры в наличии:{' '}
+                    {availableSizes.map((size) => (
+                      <span
+                        key={size.size}
+                        role="button"
+                        tabIndex={0}
+                        aria-pressed={selectedSize === size.size}
+                        className={`catalog-item-size${
+                          selectedSize === size.size ? ' selected' : ''
+                        }`}
+                        onClick={() => setSelectedSize(size.size)}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault()
+                            setSelectedSize(size.size)
+                          }
+                        }}
+                      >
+                        {size.size}
+                      </span>
+                    ))}
+                  </p>
+                  <p>
+                    Количество:{' '}
+                    <span className="btn-group btn-group-sm pl-2">
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        aria-label="Уменьшить количество"
+                        disabled={quantity <= MIN_QUANTITY}
+                        onClick={() => setQuantity((q) => Math.max(MIN_QUANTITY, q - 1))}
+                      >
+                        -
+                      </button>
+                      <span className="btn btn-outline-primary">{quantity}</span>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        aria-label="Увеличить количество"
+                        disabled={quantity >= MAX_QUANTITY}
+                        onClick={() => setQuantity((q) => Math.min(MAX_QUANTITY, q + 1))}
+                      >
+                        +
+                      </button>
+                    </span>
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-block btn-lg"
+                  disabled={selectedSize === null}
+                  onClick={() => {
+                    if (item === null || selectedSize === null) return
+                    cart.add({
+                      id: item.id,
+                      title: item.title,
+                      size: selectedSize,
+                      price: item.price,
+                      count: quantity,
+                    })
+                    navigate('/cart.html')
+                  }}
+                >
+                  В корзину
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </>
+    )
+  }
+
+  return <section className="catalog-item">{content}</section>
 }
 
 function ProductPage() {

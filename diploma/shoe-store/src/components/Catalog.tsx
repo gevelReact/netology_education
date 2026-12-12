@@ -132,56 +132,70 @@ function Catalog({ q = '', search }: CatalogProps) {
       })
   }
 
+  let categoriesContent: ReactNode
+
+  if (categoriesError) {
+    categoriesContent = (
+      <p className="catalog-categories text-center text-danger">
+        {categoriesError}
+      </p>
+    )
+  } else if (categories === null) {
+    categoriesContent = (
+      <div className="catalog-categories">
+        <Preloader />
+      </div>
+    )
+  } else {
+    categoriesContent = (
+      <ul className="catalog-categories nav justify-content-center">
+        {[ALL_CATEGORIES, ...categories].map((category) => (
+          <li key={category.id ?? 'all'} className="nav-item">
+            <a
+              href="#"
+              className={`nav-link${category.id === categoryId ? ' active' : ''}`}
+              onClick={(event) => {
+                event.preventDefault()
+                selectCategory(category.id)
+              }}
+            >
+              {category.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  let gridContent: ReactNode
+
+  if (state.items === null && state.error) {
+    gridContent = <p className="text-center text-danger">{state.error}</p>
+  } else if (state.items === null) {
+    gridContent = <Preloader />
+  } else {
+    gridContent = (
+      <div className="row">
+        {state.items.map((item) => (
+          <ProductCard key={item.id} item={item}>
+            <Link
+              to={`/products/${item.id}.html`}
+              className="btn btn-outline-primary"
+            >
+              Заказать
+            </Link>
+          </ProductCard>
+        ))}
+      </div>
+    )
+  }
+
   return (
     <section className="catalog">
       <h2 className="text-center">Каталог</h2>
       {search}
-      {categoriesError ? (
-        <p className="catalog-categories text-center text-danger">
-          {categoriesError}
-        </p>
-      ) : categories === null ? (
-        <div className="catalog-categories">
-          <Preloader />
-        </div>
-      ) : (
-        <ul className="catalog-categories nav justify-content-center">
-          {[ALL_CATEGORIES, ...categories].map((category) => (
-            <li key={category.id ?? 'all'} className="nav-item">
-              <a
-                href="#"
-                className={`nav-link${category.id === categoryId ? ' active' : ''}`}
-                onClick={(event) => {
-                  event.preventDefault()
-                  selectCategory(category.id)
-                }}
-              >
-                {category.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="catalog-grid">
-        {state.items === null && state.error ? (
-          <p className="text-center text-danger">{state.error}</p>
-        ) : state.items === null ? (
-          <Preloader />
-        ) : (
-          <div className="row">
-            {state.items.map((item) => (
-              <ProductCard key={item.id} item={item}>
-                <Link
-                  to={`/products/${item.id}.html`}
-                  className="btn btn-outline-primary"
-                >
-                  Заказать
-                </Link>
-              </ProductCard>
-            ))}
-          </div>
-        )}
-      </div>
+      {categoriesContent}
+      <div className="catalog-grid">{gridContent}</div>
       {state.items !== null && !state.exhausted && (
         <div className="text-center catalog-load-more">
           {state.loadingMore && <Preloader />}

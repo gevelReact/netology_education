@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 import { errorText, getTopSales } from '../api'
 import type { ItemCard } from '../api'
@@ -25,20 +25,26 @@ function TopSales() {
 
   if (!error && items !== null && items.length === 0) return null
 
+  let content: ReactNode
+
+  if (error) {
+    content = <p className="text-center text-danger">{error}</p>
+  } else if (items === null) {
+    content = <Preloader />
+  } else {
+    content = (
+      <div className="row">
+        {items.map((item) => (
+          <ProductCard key={item.id} item={item} />
+        ))}
+      </div>
+    )
+  }
+
   return (
     <section className="top-sales">
       <h2 className="text-center">Хиты продаж!</h2>
-      {error ? (
-        <p className="text-center text-danger">{error}</p>
-      ) : items === null ? (
-        <Preloader />
-      ) : (
-        <div className="row">
-          {items.map((item) => (
-            <ProductCard key={item.id} item={item} />
-          ))}
-        </div>
-      )}
+      {content}
     </section>
   )
 }
