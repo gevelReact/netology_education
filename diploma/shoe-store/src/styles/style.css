@@ -177,8 +177,24 @@ section {
   margin-bottom: 2em;
 }
 
-.catalog-item-card {
-  margin-bottom: 1em;
+.row:has(> .col-4) {
+  row-gap: 1.5em;
+}
+
+.catalog-item-card .card-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.catalog-item-card .catalog-item-img {
+  height: 420px;
+  object-fit: contain;
+  background-color: #fff;
+}
+
+.catalog-item-card .card-body .btn {
+  margin-top: auto;
+  align-self: flex-start;
 }
 
 .catalog-item-size {

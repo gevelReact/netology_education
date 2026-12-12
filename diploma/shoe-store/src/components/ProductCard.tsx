@@ -6,11 +6,11 @@ import { formatPrice } from '../utils/format'
 function ProductCard({ item, children }: { item: ItemCard; children?: ReactNode }) {
   return (
     <div className="col-4">
-      <div className="card">
+      <div className="card catalog-item-card h-100">
         {item.images[0] !== undefined && (
           <img
             src={item.images[0]}
-            className="card-img-top img-fluid"
+            className="card-img-top img-fluid catalog-item-img"
             alt={item.title}
           />
         )}

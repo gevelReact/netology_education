@@ -168,7 +168,7 @@ function Catalog({ q = '', search }: CatalogProps) {
               <ProductCard key={item.id} item={item}>
                 <Link
                   to={`/products/${item.id}.html`}
-                  className="btn btn-primary"
+                  className="btn btn-outline-primary"
                 >
                   Заказать
                 </Link>
