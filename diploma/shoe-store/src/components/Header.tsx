@@ -13,7 +13,7 @@ const NAV_ITEMS = [
   { to: '/contacts.html', label: 'Контакты' },
 ]
 
-function Header() {
+export function Header() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { lines } = useCart()
@@ -104,5 +104,3 @@ function Header() {
     </header>
   )
 }
-
-export default Header

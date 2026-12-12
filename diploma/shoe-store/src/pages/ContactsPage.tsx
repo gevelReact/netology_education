@@ -1,4 +1,4 @@
-function ContactsPage() {
+export function ContactsPage() {
   return (
     <section className="top-sales">
       <h2 className="text-center">Контакты</h2>
@@ -18,5 +18,3 @@ function ContactsPage() {
     </section>
   )
 }
-
-export default ContactsPage

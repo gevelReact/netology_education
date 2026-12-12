@@ -1,8 +1,8 @@
 import { Outlet } from 'react-router-dom'
 
 import bannerImg from '../assets/img/banner.jpg'
-import Footer from './Footer'
-import Header from './Header'
+import { Footer } from './Footer'
+import { Header } from './Header'
 
 function Banner() {
   return (
@@ -13,7 +13,7 @@ function Banner() {
   )
 }
 
-function Layout() {
+export function Layout() {
   return (
     <>
       <Header />
@@ -29,5 +29,3 @@ function Layout() {
     </>
   )
 }
-
-export default Layout

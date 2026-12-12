@@ -2,10 +2,10 @@ import { useEffect, useState, type ReactNode } from 'react'
 
 import { errorText, getTopSales } from '../api'
 import type { ItemCard } from '../api'
-import Preloader from './Preloader'
-import ProductCard from './ProductCard'
+import { Preloader } from './Preloader'
+import { ProductCard } from './ProductCard'
 
-function TopSales() {
+export function TopSales() {
   const [items, setItems] = useState<ItemCard[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -48,5 +48,3 @@ function TopSales() {
     </section>
   )
 }
-
-export default TopSales

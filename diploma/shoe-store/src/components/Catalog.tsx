@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom'
 
 import { errorText, getCategories, getItems } from '../api'
 import type { Category, ItemCard } from '../api'
-import ProductCard from './ProductCard'
-import Preloader from './Preloader'
+import { ProductCard } from './ProductCard'
+import { Preloader } from './Preloader'
 
 const PAGE_SIZE = 6
 
@@ -31,7 +31,7 @@ function blankGrid(key: string): GridState {
   return { key, items: null, error: null, loadingMore: false, exhausted: false }
 }
 
-function Catalog({ q = '', search }: CatalogProps) {
+export function Catalog({ q = '', search }: CatalogProps) {
   const [categories, setCategories] = useState<Category[] | null>(null)
   const [categoriesError, setCategoriesError] = useState<string | null>(null)
   const [categoryId, setCategoryId] = useState<number | null>(ALL_CATEGORIES.id)
@@ -213,5 +213,3 @@ function Catalog({ q = '', search }: CatalogProps) {
     </section>
   )
 }
-
-export default Catalog

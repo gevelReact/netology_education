@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import type { ItemCard } from '../api'
 import { formatPrice } from '../utils/format'
 
-function ProductCard({ item, children }: { item: ItemCard; children?: ReactNode }) {
+export function ProductCard({ item, children }: { item: ItemCard; children?: ReactNode }) {
   return (
     <div className="col-4">
       <div className="card catalog-item-card h-100">
@@ -28,5 +28,3 @@ function ProductCard({ item, children }: { item: ItemCard; children?: ReactNode 
     </div>
   )
 }
-
-export default ProductCard

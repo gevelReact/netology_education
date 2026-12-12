@@ -4,8 +4,8 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { ApiError, errorText, getItem, PRODUCT_NOT_FOUND_MESSAGE } from '../api'
 import type { Item } from '../api'
 import { useCart } from '../cart/useCart'
-import Preloader from '../components/Preloader'
-import NotFoundPage from './NotFoundPage'
+import { Preloader } from '../components/Preloader'
+import { NotFoundPage } from './NotFoundPage'
 
 type SpecField = 'sku' | 'manufacturer' | 'color' | 'material' | 'season' | 'reason'
 
@@ -160,12 +160,10 @@ function ProductView({ productId }: { productId: number }) {
   return <section className="catalog-item">{content}</section>
 }
 
-function ProductPage() {
+export function ProductPage() {
   const { id } = useParams<{ id: string }>()
   const productId = parseProductId(id)
 
   if (productId === null) return <NotFoundPage />
   return <ProductView key={productId} productId={productId} />
 }
-
-export default ProductPage

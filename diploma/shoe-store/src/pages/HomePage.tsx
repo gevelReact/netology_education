@@ -1,7 +1,7 @@
-import Catalog from '../components/Catalog'
-import TopSales from '../components/TopSales'
+import { Catalog } from '../components/Catalog'
+import { TopSales } from '../components/TopSales'
 
-function HomePage() {
+export function HomePage() {
   return (
     <>
       <TopSales />
@@ -9,5 +9,3 @@ function HomePage() {
     </>
   )
 }
-
-export default HomePage

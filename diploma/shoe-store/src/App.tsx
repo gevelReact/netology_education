@@ -1,16 +1,16 @@
 import { Route, Routes } from 'react-router-dom'
 
 import { CartProvider } from './cart/CartProvider'
-import Layout from './components/Layout'
-import AboutPage from './pages/AboutPage'
-import CatalogPage from './pages/CatalogPage'
-import CartPage from './pages/CartPage'
-import ContactsPage from './pages/ContactsPage'
-import HomePage from './pages/HomePage'
-import NotFoundPage from './pages/NotFoundPage'
-import ProductPage from './pages/ProductPage'
+import { Layout } from './components/Layout'
+import { AboutPage } from './pages/AboutPage'
+import { CatalogPage } from './pages/CatalogPage'
+import { CartPage } from './pages/CartPage'
+import { ContactsPage } from './pages/ContactsPage'
+import { HomePage } from './pages/HomePage'
+import { NotFoundPage } from './pages/NotFoundPage'
+import { ProductPage } from './pages/ProductPage'
 
-function App() {
+export function App() {
   return (
     <CartProvider>
       <Routes>
@@ -27,5 +27,3 @@ function App() {
     </CartProvider>
   )
 }
-
-export default App

@@ -1,4 +1,4 @@
-function Preloader() {
+export function Preloader() {
   return (
     <div className="preloader">
       <span />
@@ -8,5 +8,3 @@ function Preloader() {
     </div>
   )
 }
-
-export default Preloader

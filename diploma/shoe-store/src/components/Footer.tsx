@@ -17,7 +17,7 @@ const PAY_SYSTEMS = [
 
 const SOCIAL_LINKS = ['twitter', 'vk']
 
-function Footer() {
+export function Footer() {
   return (
     <footer className="container bg-light footer">
       <div className="row">
@@ -82,5 +82,3 @@ function Footer() {
     </footer>
   )
 }
-
-export default Footer

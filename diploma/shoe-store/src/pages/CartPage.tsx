@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 
 import { createOrder, errorText } from '../api'
 import { useCart } from '../cart/useCart'
-import Preloader from '../components/Preloader'
+import { Preloader } from '../components/Preloader'
 import { formatPrice } from '../utils/format'
 
 const CART_HEADERS = [
@@ -16,7 +16,7 @@ const CART_HEADERS = [
   'Действия',
 ]
 
-function CartPage() {
+export function CartPage() {
   const { lines, remove, clear } = useCart()
   const [phone, setPhone] = useState('')
   const [address, setAddress] = useState('')
@@ -176,5 +176,3 @@ function CartPage() {
     </>
   )
 }
-
-export default CartPage

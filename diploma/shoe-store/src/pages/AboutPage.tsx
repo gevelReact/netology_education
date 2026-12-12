@@ -6,7 +6,7 @@ const ADVANTAGES = [
   'Молодые мамы будут рады обширному ассортименту детских моделей.',
 ]
 
-function AboutPage() {
+export function AboutPage() {
   return (
     <section className="top-sales">
       <h2 className="text-center">О магазине</h2>
@@ -34,5 +34,3 @@ function AboutPage() {
     </section>
   )
 }
-
-export default AboutPage

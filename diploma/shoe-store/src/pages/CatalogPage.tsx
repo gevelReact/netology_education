@@ -1,9 +1,9 @@
 import { useRef, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
-import Catalog from '../components/Catalog'
+import { Catalog } from '../components/Catalog'
 
-function CatalogPage() {
+export function CatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const q = searchParams.get('q') ?? ''
   const inputRef = useRef<HTMLInputElement>(null)
@@ -31,5 +31,3 @@ function CatalogPage() {
     />
   )
 }
-
-export default CatalogPage
